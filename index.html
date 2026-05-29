@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>The Weight Date</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C0392B;
+    --red-dark: #922B21;
+    --red-light: #E74C3C;
+    --bg: #111111;
+    --bg2: #1A1A1A;
+    --bg3: #242424;
+    --card: #1E1E1E;
+    --border: rgba(255,255,255,0.08);
+    --text: #F0F0F0;
+    --muted: #888;
+    --green: #27AE60;
+    --green-dark: #1E8449;
+    --amber: #E67E22;
+    --white: #FFFFFF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Barlow', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; max-width: 480px; margin: 0 auto; padding-bottom: 100px; overflow-x: hidden; }
+
+  .header { background: linear-gradient(135deg, #1a0505 0%, #2d0808 50%, #1a0505 100%); border-bottom: 2px solid var(--red); padding: 18px 20px 14px; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 20px rgba(192,57,43,0.3); }
+  .logo-wrap { width: 52px; height: 52px; border-radius: 50%; background: var(--red); overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 2px solid var(--red-light); }
+  .logo-wrap svg { width: 100%; height: 100%; }
+  .header-text h1 { font-family: 'Black Ops One', cursive; font-size: 22px; letter-spacing: 1px; color: var(--white); line-height: 1; }
+  .header-text p { font-size: 11px; color: var(--red-light); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; font-weight: 600; }
+  .header-time { margin-left: auto; text-align: right; }
+  .header-time .time { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 700; color: var(--white); }
+  .header-time .date { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  .tabs { display: flex; background: var(--bg2); border-bottom: 1px solid var(--border); position: sticky; top: 88px; z-index: 99; }
+  .tab { flex: 1; padding: 13px 8px; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; user-select: none; }
+  .tab.active { color: var(--white); border-bottom-color: var(--red); background: rgba(192,57,43,0.08); }
+
+  .page { display: none; padding: 20px 16px; }
+  .page.active { display: block; }
+
+  .section-label { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--red-light); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 24px; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 10px; text-align: center; }
+  .stat-card .num { font-family: 'Barlow Condensed', sans-serif; font-size: 30px; font-weight: 800; line-height: 1; color: var(--white); }
+  .stat-card.green .num { color: var(--green); }
+  .stat-card.amber .num { color: var(--amber); }
+  .stat-card .lbl { font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+
+  .search-box { position: relative; margin-bottom: 8px; }
+  .search-input { width: 100%; background: var(--card); border: 2px solid var(--border); border-radius: 14px; padding: 16px 18px 16px 50px; font-family: 'Barlow', sans-serif; font-size: 17px; font-weight: 500; color: var(--white); outline: none; transition: border-color 0.2s; -webkit-appearance: none; }
+  .search-input:focus { border-color: var(--red); background: #231010; }
+  .search-input::placeholder { color: #555; }
+  .clear-btn { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: var(--bg3); border: none; color: var(--muted); font-size: 18px; width: 30px; height: 30px; border-radius: 50%; display: none; align-items: center; justify-content: center; cursor: pointer; }
+
+  .suggestions { background: var(--card); border: 1px solid var(--red); border-radius: 14px; overflow: hidden; margin-bottom: 16px; display: none; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+  .suggestion-item { padding: 15px 18px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; border-bottom: 1px solid var(--border); transition: background 0.15s; gap: 12px; }
+  .suggestion-item:last-child { border-bottom: none; }
+  .suggestion-item:active { background: rgba(192,57,43,0.15); }
+  .suggestion-name { font-size: 16px; font-weight: 600; color: var(--white); flex: 1; }
+  .suggestion-name mark { background: none; color: var(--red-light); font-weight: 700; }
+  .member-status { font-size: 11px; font-weight: 700; letter-spacing: 1px; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; flex-shrink: 0; }
+  .status-in { background: rgba(39,174,96,0.18); color: #2ECC71; border: 1px solid rgba(39,174,96,0.3); }
+  .status-out { background: rgba(136,136,136,0.12); color: var(--muted); border: 1px solid var(--border); }
+
+  .action-area { display: none; margin-bottom: 24px; }
+  .action-area.visible { display: block; }
+  .selected-member { background: var(--card); border: 2px solid var(--red); border-radius: 14px; padding: 16px 18px; display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .member-avatar { width: 46px; height: 46px; border-radius: 50%; background: var(--red-dark); display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800; color: var(--white); flex-shrink: 0; letter-spacing: 1px; }
+  .member-info .name { font-size: 18px; font-weight: 700; color: var(--white); }
+  .member-info .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .action-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn { padding: 18px 16px; border-radius: 14px; font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; border: none; cursor: pointer; transition: transform 0.1s, opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; -webkit-appearance: none; }
+  .btn:active { transform: scale(0.96); }
+  .btn:disabled { opacity: 0.3; pointer-events: none; }
+  .btn-checkin { background: var(--green); color: var(--white); }
+  .btn-checkout { background: var(--red); color: var(--white); }
+  .btn-single { grid-column: 1 / -1; }
+
+  .log-list { display: flex; flex-direction: column; gap: 10px; }
+  .log-item { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; animation: slideIn 0.25s ease; position: relative; overflow: hidden; }
+  .log-item::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+  .log-item.checked-in::before { background: var(--green); }
+  .log-item.checked-out::before { background: var(--red); }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  .log-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 800; flex-shrink: 0; }
+  .log-item.checked-in .log-avatar { background: rgba(39,174,96,0.2); color: #2ECC71; }
+  .log-item.checked-out .log-avatar { background: rgba(192,57,43,0.2); color: var(--red-light); }
+  .log-details { flex: 1; min-width: 0; }
+  .log-name { font-size: 15px; font-weight: 700; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log-time { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .log-badge { font-size: 10px; font-weight: 700; letter-spacing: 1px; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; flex-shrink: 0; }
+  .badge-in { background: rgba(39,174,96,0.15); color: #2ECC71; border: 1px solid rgba(39,174,96,0.25); }
+  .badge-out { background: rgba(192,57,43,0.15); color: var(--red-light); border: 1px solid rgba(192,57,43,0.25); }
+
+  .settings-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 20px; }
+  .settings-row { padding: 16px 18px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-row label { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--red-light); }
+  .settings-row p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .settings-input { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-family: 'Barlow', sans-serif; font-size: 14px; color: var(--white); outline: none; -webkit-appearance: none; }
+  .settings-input:focus { border-color: var(--red); }
+  .btn-save { background: var(--red); color: var(--white); border: none; border-radius: 12px; padding: 14px 24px; font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; width: 100%; transition: opacity 0.2s; }
+  .btn-save:active { opacity: 0.8; }
+  .btn-save:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .present-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+  .present-item { background: var(--card); border: 1px solid rgba(39,174,96,0.25); border-left: 4px solid var(--green); border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+  .present-avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(39,174,96,0.2); display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 800; color: #2ECC71; flex-shrink: 0; }
+  .present-info { flex: 1; }
+  .present-name { font-size: 15px; font-weight: 700; color: var(--white); }
+  .present-since { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .present-duration { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700; color: var(--green); flex-shrink: 0; }
+
+  .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+  .empty-icon { font-size: 44px; margin-bottom: 12px; opacity: 0.3; }
+  .empty p { font-size: 14px; line-height: 1.6; }
+
+  .toast { position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--bg3); border: 1px solid var(--border); border-radius: 40px; padding: 12px 24px; font-size: 14px; font-weight: 600; color: var(--white); opacity: 0; transition: all 0.3s ease; pointer-events: none; z-index: 999; white-space: nowrap; max-width: 90vw; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.green { border-color: rgba(39,174,96,0.5); background: #0d2a17; }
+  .toast.red { border-color: rgba(192,57,43,0.5); background: #2a0d0d; }
+  .toast.amber { border-color: rgba(230,126,34,0.5); background: #2a1d0d; }
+
+  .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: var(--bg2); border-top: 1px solid var(--border); display: flex; z-index: 100; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .nav-item { flex: 1; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: background 0.15s; user-select: none; }
+  .nav-item:active { background: rgba(255,255,255,0.05); }
+  .nav-icon { font-size: 22px; color: var(--muted); transition: color 0.2s; }
+  .nav-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); transition: color 0.2s; }
+  .nav-item.active .nav-icon, .nav-item.active .nav-label { color: var(--red-light); }
+
+  .sync-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(39,174,96,0.12); border: 1px solid rgba(39,174,96,0.25); color: #2ECC71; font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 20px; margin-bottom: 14px; letter-spacing: 0.5px; }
+  .sync-pill.syncing { background: rgba(230,126,34,0.12); border-color: rgba(230,126,34,0.25); color: var(--amber); }
+  .sync-pill.error { background: rgba(192,57,43,0.12); border-color: rgba(192,57,43,0.25); color: var(--red-light); }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .sync-dot.pulse { animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+
+  .btn-pdf { background: #2c2c2c; color: var(--white); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 12px 18px; font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+  .btn-pdf:active { background: #3a3a3a; }
+
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.2); border-top-color: currentColor; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── PRINT STYLES ─────────────────────────────────────────── */
+  @media print {
+    body { background: white !important; color: black !important; max-width: 100% !important; padding: 0 !important; }
+    .header, .tabs, .bottom-nav, .toast, .action-area, .search-box, .suggestions,
+    .section-label, #page-checkin .stats-row, .btn-pdf, #exportControls { display: none !important; }
+    .page { display: none !important; }
+    #printPage { display: block !important; }
+    .print-header { display: flex !important; }
+  }
+
+  #printPage { display: none; padding: 0; }
+  .print-header { display: none; align-items: center; justify-content: space-between; padding: 20px 0 16px; border-bottom: 3px solid #C0392B; margin-bottom: 20px; }
+  .print-title { font-family: 'Black Ops One', cursive; font-size: 24px; color: #C0392B; }
+  .print-meta { font-size: 13px; color: #666; text-align: right; }
+  .print-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+  .print-stat { border: 1px solid #ddd; border-radius: 8px; padding: 14px; text-align: center; }
+  .print-stat .n { font-size: 28px; font-weight: 800; color: #C0392B; font-family: 'Barlow Condensed', sans-serif; }
+  .print-stat .l { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+  .print-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .print-table th { background: #C0392B; color: white; padding: 10px 14px; text-align: left; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; }
+  .print-table td { padding: 10px 14px; border-bottom: 1px solid #f0f0f0; color: #333; }
+  .print-table tr:nth-child(even) td { background: #fafafa; }
+  .print-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .pb-in { background: #d5f5e3; color: #1e8449; }
+  .pb-out { background: #fde8e4; color: #c0392b; }
+  .print-footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid #ddd; font-size: 11px; color: #aaa; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo-wrap">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="50" fill="#C0392B"/>
+      <text x="50" y="62" font-family="Arial Black, sans-serif" font-size="34" font-weight="900" fill="white" text-anchor="middle">WD</text>
+    </svg>
+  </div>
+  <div class="header-text">
+    <h1>The Weight Date</h1>
+    <p>Gym Attendance Tracker</p>
+  </div>
+  <div class="header-time">
+    <div class="time" id="liveTime">--:--</div>
+    <div class="date" id="liveDate">---</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('checkin')">✅ Check In/Out</div>
+  <div class="tab" onclick="switchTab('present')">💪 Present</div>
+  <div class="tab" onclick="switchTab('log')">📋 Log</div>
+  <div class="tab" onclick="switchTab('settings')">⚙️ Settings</div>
+</div>
+
+<!-- PAGE: CHECK IN/OUT -->
+<div class="page active" id="page-checkin">
+  <div class="stats-row">
+    <div class="stat-card green"><div class="num" id="stat-in">0</div><div class="lbl">In Gym</div></div>
+    <div class="stat-card"><div class="num" id="stat-today">0</div><div class="lbl">Today</div></div>
+    <div class="stat-card amber"><div class="num" id="stat-out">0</div><div class="lbl">Left Today</div></div>
+  </div>
+  <div id="syncStatus" class="sync-pill syncing"><span class="sync-dot pulse"></span> Connecting…</div>
+  <div class="section-label">Member Search</div>
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" class="search-input" id="memberSearch" placeholder="Type member name…"
+      autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"
+      oninput="onSearch(this.value)" onfocus="onSearch(this.value)">
+    <button class="clear-btn" id="clearBtn" onclick="clearSearch()">✕</button>
+  </div>
+  <div class="suggestions" id="suggestions"></div>
+  <div class="action-area" id="actionArea">
+    <div class="selected-member">
+      <div class="member-avatar" id="selAvatar">--</div>
+      <div class="member-info">
+        <div class="name" id="selName">-</div>
+        <div class="sub" id="selStatus">-</div>
+      </div>
+    </div>
+    <div class="action-btns" id="actionBtns"></div>
+  </div>
+  <div class="section-label">Recent Activity</div>
+  <div class="log-list" id="recentLog">
+    <div class="empty"><div class="empty-icon">🏋️</div><p>No activity yet today.<br>Search a member to check them in!</p></div>
+  </div>
+</div>
+
+<!-- PAGE: PRESENT -->
+<div class="page" id="page-present">
+  <div class="section-label">Currently In Gym</div>
+  <div class="present-list" id="presentList">
+    <div class="empty"><div class="empty-icon">💪</div><p>No members currently in gym.</p></div>
+  </div>
+</div>
+
+<!-- PAGE: LOG -->
+<div class="page" id="page-log">
+  <div class="section-label">Attendance Log</div>
+  <div id="exportControls" style="margin-bottom:16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+    <input type="date" class="settings-input" id="logFilter" style="flex:1; min-width:130px;" onchange="renderFullLog()">
+    <button class="btn-save" style="width:auto; padding:12px 18px; border-radius:10px; font-size:13px;" onclick="exportCSV()">📥 CSV</button>
+    <button class="btn-pdf" onclick="exportPDF()">🖨️ PDF</button>
+  </div>
+  <div class="log-list" id="fullLog">
+    <div class="empty"><div class="empty-icon">📋</div><p>No entries found.</p></div>
+  </div>
+</div>
+
+<!-- PAGE: SETTINGS -->
+<div class="page" id="page-settings">
+  <div class="section-label">Apps Script Connection</div>
+  <div class="settings-card">
+    <div class="settings-row">
+      <label>Web App URL</label>
+      <p>Paste your deployed Google Apps Script web app URL here. This handles all sheet reads and writes — no Anthropic API needed.</p>
+      <input type="url" class="settings-input" id="appsScriptUrl"
+        placeholder="https://script.google.com/macros/s/…/exec"
+        oninput="saveAppsScriptUrl(this.value)">
+    </div>
+    <div class="settings-row">
+      <label>Members Sheet ID</label>
+      <p style="word-break:break-all; color: var(--muted); font-size:11px;">12KfeLkKd8RYvxZq-MXpU02ysJa3WqMyjhKKwBNz7Anw</p>
+    </div>
+    <div class="settings-row">
+      <label>Logs Sheet ID</label>
+      <p style="word-break:break-all; color: var(--muted); font-size:11px;">1Soqhd0puADBau2tJKuDcbvN7fq0IouhLPHiLcQNu7zY</p>
+    </div>
+    <div class="settings-row">
+      <button class="btn-save" style="background:#2c2c2c; border: 1px solid rgba(255,255,255,0.1);" onclick="refreshMembers()">🔄 Refresh Members from Sheet</button>
+    </div>
+  </div>
+
+  <div class="section-label">Add Members to Sheet</div>
+  <div class="settings-card">
+    <div class="settings-row">
+      <label>New Members</label>
+      <p>One name per line. Will be saved to the Google Sheet and available immediately.</p>
+      <textarea class="settings-input" id="manualMembers" rows="6"
+        placeholder="Ravi Kumar&#10;Priya Singh&#10;Amit Sharma&#10;Neha Gupta"></textarea>
+    </div>
+    <div class="settings-row">
+      <button class="btn-save" id="saveMembersBtn" onclick="saveManualMembers()">Save Members to Sheet</button>
+    </div>
+  </div>
+
+  <div class="section-label">Data</div>
+  <div class="settings-card">
+    <div class="settings-row">
+      <label>Clear Today's Attendance State</label>
+      <p>Resets who is currently "in gym". Does not delete log history.</p>
+      <button class="btn-save" style="background: var(--red-dark);" onclick="clearTodayLog()">Clear Attendance State</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT PAGE (hidden, shown only when printing) -->
+<div id="printPage">
+  <div class="print-header">
+    <div>
+      <div class="print-title">THE WEIGHT DATE</div>
+      <div style="font-size:12px; color:#888; margin-top:2px;">Gym Attendance Report</div>
+    </div>
+    <div class="print-meta" id="printMeta"></div>
+  </div>
+  <div class="print-summary" id="printSummary"></div>
+  <table class="print-table" id="printTable">
+    <thead><tr><th>#</th><th>Member Name</th><th>Action</th><th>Time</th><th>Date</th></tr></thead>
+    <tbody id="printBody"></tbody>
+  </table>
+  <div class="print-footer" id="printFooter"></div>
+</div>
+
+<div class="bottom-nav">
+  <div class="nav-item active" id="nav-checkin" onclick="switchTab('checkin')"><span class="nav-icon">✅</span><span class="nav-label">Check In</span></div>
+  <div class="nav-item" id="nav-present" onclick="switchTab('present')"><span class="nav-icon">💪</span><span class="nav-label">Present</span></div>
+  <div class="nav-item" id="nav-log" onclick="switchTab('log')"><span class="nav-icon">📋</span><span class="nav-label">Log</span></div>
+  <div class="nav-item" id="nav-settings" onclick="switchTab('settings')"><span class="nav-icon">⚙️</span><span class="nav-label">Settings</span></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+// Paste your deployed Apps Script web app URL in Settings, or hard-code it here:
+let APPS_SCRIPT_URL = localStorage.getItem('wdg_script_url') || '';
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let members = [];
+let attendance = {};
+let log = [];
+let selectedMember = null;
+
+const SK = { log: 'wdg_log', attendance: 'wdg_attendance', members: 'wdg_members_cache' };
+
+// ─── APPS SCRIPT API HELPERS ─────────────────────────────────────────────────
+
+/**
+ * GET request to Apps Script web app.
+ * Returns parsed JSON response or throws on failure.
+ */
+async function asGet(params) {
+  if (!APPS_SCRIPT_URL) throw new Error('No Apps Script URL configured');
+  const url = new URL(APPS_SCRIPT_URL);
+  Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+  const resp = await fetch(url.toString(), { method: 'GET' });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  return resp.json();
+}
+
+/**
+ * POST request to Apps Script web app.
+ * Apps Script requires GET for doGet and POST for doPost,
+ * but since deployed web apps may redirect, we use no-cors fallback.
+ */
+async function asPost(body) {
+  if (!APPS_SCRIPT_URL) throw new Error('No Apps Script URL configured');
+  const resp = await fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' }, // avoid preflight CORS issues
+    body: JSON.stringify(body)
+  });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  return resp.json();
+}
+
+// ─── READ MEMBERS FROM SHEET ──────────────────────────────────────────────────
+async function fetchMembersFromSheet() {
+  if (!APPS_SCRIPT_URL) {
+    setSyncStatus('error', 'Set Apps Script URL in Settings');
+    const cached = localStorage.getItem(SK.members);
+    if (cached) { members = JSON.parse(cached); }
+    return false;
+  }
+  setSyncStatus('syncing', 'Loading members…');
+  try {
+    const data = await asGet({ action: 'getMembers' });
+    if (data.error) throw new Error(data.error);
+    members = Array.isArray(data.names) ? data.names : [];
+    localStorage.setItem(SK.members, JSON.stringify(members));
+    setSyncStatus('ok', `✓ ${members.length} members loaded`);
+    return true;
+  } catch (e) {
+    console.error('fetchMembers:', e);
+    const cached = localStorage.getItem(SK.members);
+    if (cached) { members = JSON.parse(cached); setSyncStatus('error', 'Offline – using cache'); }
+    else { members = []; setSyncStatus('error', 'Could not load members'); }
+    return false;
+  }
+}
+
+// ─── APPEND LOG ROW TO SHEET ──────────────────────────────────────────────────
+async function appendLogToSheet(entry) {
+  try {
+    await asPost({ action: 'appendLog', entry });
+  } catch (e) {
+    console.error('appendLog:', e);
+    // Queue for retry
+    const queue = JSON.parse(localStorage.getItem('wdg_queue') || '[]');
+    queue.push(entry);
+    localStorage.setItem('wdg_queue', JSON.stringify(queue));
+  }
+}
+
+// ─── SAVE NEW MEMBERS TO SHEET ────────────────────────────────────────────────
+async function saveMembersToSheet(newNames) {
+  setSyncStatus('syncing', 'Saving members…');
+  try {
+    const data = await asPost({ action: 'saveMembers', names: newNames });
+    if (data.error) throw new Error(data.error);
+    setSyncStatus('ok', '✓ Members saved');
+    return true;
+  } catch (e) {
+    setSyncStatus('error', 'Save failed');
+    throw e;
+  }
+}
+
+// ─── RETRY QUEUED ENTRIES ────────────────────────────────────────────────────
+async function retryQueue() {
+  const queue = JSON.parse(localStorage.getItem('wdg_queue') || '[]');
+  if (!queue.length) return;
+  const remaining = [];
+  for (const entry of queue) {
+    try {
+      await appendLogToSheet(entry);
+    } catch (e) {
+      remaining.push(entry);
+    }
+  }
+  localStorage.setItem('wdg_queue', JSON.stringify(remaining));
+}
+
+// ─── SYNC STATUS ─────────────────────────────────────────────────────────────
+function setSyncStatus(type, msg) {
+  const el = document.getElementById('syncStatus');
+  el.className = 'sync-pill ' + (type === 'syncing' ? 'syncing' : type === 'error' ? 'error' : '');
+  el.innerHTML = `<span class="sync-dot${type === 'syncing' ? ' pulse' : ''}"></span> ${msg}`;
+}
+
+// ─── SAVE APPS SCRIPT URL ────────────────────────────────────────────────────
+function saveAppsScriptUrl(val) {
+  APPS_SCRIPT_URL = val.trim();
+  localStorage.setItem('wdg_script_url', APPS_SCRIPT_URL);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+async function init() {
+  loadFromStorage();
+  renderStats();
+  renderRecentLog();
+  updateClock();
+  setInterval(updateClock, 1000);
+  setInterval(updateDurations, 30000);
+
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('logFilter').value = today;
+
+  // Restore saved URL into settings field
+  const savedUrl = localStorage.getItem('wdg_script_url') || '';
+  document.getElementById('appsScriptUrl').value = savedUrl;
+
+  cleanOldAttendance();
+  await fetchMembersFromSheet();
+  await retryQueue();
+}
+
+function cleanOldAttendance() {
+  const today = todayStr();
+  const savedDate = localStorage.getItem('wdg_date');
+  if (savedDate && savedDate !== today) { attendance = {}; saveToStorage(); }
+  localStorage.setItem('wdg_date', today);
+}
+
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+
+function loadFromStorage() {
+  try {
+    const sl = localStorage.getItem(SK.log); if (sl) log = JSON.parse(sl);
+    const sa = localStorage.getItem(SK.attendance); if (sa) attendance = JSON.parse(sa);
+    const sm = localStorage.getItem(SK.members); if (sm) members = JSON.parse(sm);
+  } catch (e) { log = []; attendance = {}; members = []; }
+}
+
+function saveToStorage() {
+  localStorage.setItem(SK.log, JSON.stringify(log));
+  localStorage.setItem(SK.attendance, JSON.stringify(attendance));
+}
+
+// ─── CLOCK ───────────────────────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2, '0');
+  const m = now.getMinutes().toString().padStart(2, '0');
+  document.getElementById('liveTime').textContent = `${h}:${m}`;
+  document.getElementById('liveDate').textContent = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', weekday: 'short' });
+}
+
+// ─── SEARCH ──────────────────────────────────────────────────────────────────
+function onSearch(q) {
+  const val = q.trim();
+  document.getElementById('clearBtn').style.display = val ? 'flex' : 'none';
+  if (val.length < 1) { hideSuggestions(); hideAction(); return; }
+  const matches = members.filter(m => m.toLowerCase().includes(val.toLowerCase())).slice(0, 8);
+  showSuggestions(matches, val);
+}
+
+function showSuggestions(matches, q) {
+  const box = document.getElementById('suggestions');
+  if (!matches.length) {
+    box.innerHTML = `<div class="suggestion-item"><span class="suggestion-name" style="color:var(--muted)">No members found</span></div>`;
+    box.style.display = 'block'; return;
+  }
+  box.innerHTML = matches.map(name => {
+    const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const hi = name.replace(new RegExp(`(${escaped})`, 'gi'), '<mark>$1</mark>');
+    const st = attendance[name];
+    const isIn = st && st.status === 'in';
+    const badge = isIn
+      ? `<span class="member-status status-in">In Gym</span>`
+      : `<span class="member-status status-out">Not In</span>`;
+    return `<div class="suggestion-item" onclick="selectMember('${name.replace(/'/g, "\\'")}')"><span class="suggestion-name">${hi}</span>${badge}</div>`;
+  }).join('');
+  box.style.display = 'block';
+}
+
+function hideSuggestions() { document.getElementById('suggestions').style.display = 'none'; }
+
+function clearSearch() {
+  document.getElementById('memberSearch').value = '';
+  document.getElementById('clearBtn').style.display = 'none';
+  hideSuggestions(); hideAction(); selectedMember = null;
+}
+
+// ─── SELECT MEMBER ────────────────────────────────────────────────────────────
+function selectMember(name) {
+  selectedMember = name;
+  hideSuggestions();
+  document.getElementById('memberSearch').value = name;
+  document.getElementById('clearBtn').style.display = 'flex';
+  const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  document.getElementById('selAvatar').textContent = initials;
+  document.getElementById('selName').textContent = name;
+  const st = attendance[name];
+  const isIn = st && st.status === 'in';
+  if (isIn) {
+    document.getElementById('selStatus').textContent = `Checked in at ${st.checkInTime}`;
+    document.getElementById('actionBtns').innerHTML =
+      `<button class="btn btn-checkout btn-single" onclick="checkOut('${name.replace(/'/g, "\\'")}')">🚪 Check Out</button>`;
+  } else {
+    const lastOut = st && st.checkOutTime ? `Last: checked out at ${st.checkOutTime}` : 'Not in gym';
+    document.getElementById('selStatus').textContent = lastOut;
+    document.getElementById('actionBtns').innerHTML =
+      `<button class="btn btn-checkin btn-single" onclick="checkIn('${name.replace(/'/g, "\\'")}')">💪 Check In</button>`;
+  }
+  document.getElementById('actionArea').classList.add('visible');
+}
+
+function hideAction() { document.getElementById('actionArea').classList.remove('visible'); }
+
+// ─── CHECK IN / OUT ───────────────────────────────────────────────────────────
+function checkIn(name) {
+  const now = new Date();
+  const timeStr = formatTime(now);
+  attendance[name] = { status: 'in', checkInTime: timeStr, checkOutTime: null };
+  const entry = { name, type: 'in', time: timeStr, date: todayStr(), ts: now.getTime() };
+  log.unshift(entry);
+  saveToStorage();
+  renderStats(); renderRecentLog(); selectMember(name);
+  showToast(`✅ ${name} checked in`, 'green');
+  appendLogToSheet(entry);
+  if (document.getElementById('page-present').classList.contains('active')) renderPresentList();
+}
+
+function checkOut(name) {
+  const now = new Date();
+  const timeStr = formatTime(now);
+  if (attendance[name]) { attendance[name].status = 'out'; attendance[name].checkOutTime = timeStr; }
+  const entry = { name, type: 'out', time: timeStr, date: todayStr(), ts: now.getTime() };
+  log.unshift(entry);
+  saveToStorage();
+  renderStats(); renderRecentLog(); selectMember(name);
+  showToast(`🚪 ${name} checked out`, 'red');
+  appendLogToSheet(entry);
+  if (document.getElementById('page-present').classList.contains('active')) renderPresentList();
+}
+
+function formatTime(d) {
+  return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+}
+
+// ─── STATS ────────────────────────────────────────────────────────────────────
+function renderStats() {
+  const inCount = Object.values(attendance).filter(a => a.status === 'in').length;
+  const today = todayStr();
+  const todayIn = log.filter(e => e.date === today && e.type === 'in').length;
+  const todayOut = log.filter(e => e.date === today && e.type === 'out').length;
+  document.getElementById('stat-in').textContent = inCount;
+  document.getElementById('stat-today').textContent = todayIn;
+  document.getElementById('stat-out').textContent = todayOut;
+}
+
+// ─── LOG RENDERS ──────────────────────────────────────────────────────────────
+function renderRecentLog() {
+  const today = todayStr();
+  const entries = log.filter(e => e.date === today).slice(0, 20);
+  const el = document.getElementById('recentLog');
+  if (!entries.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">🏋️</div><p>No activity yet today.<br>Search a member to check them in!</p></div>`;
+    return;
+  }
+  el.innerHTML = entries.map(e => logItemHTML(e)).join('');
+}
+
+function renderFullLog() {
+  const filterDate = document.getElementById('logFilter').value;
+  const entries = filterDate ? log.filter(e => e.date === filterDate) : log;
+  const el = document.getElementById('fullLog');
+  if (!entries.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📋</div><p>No entries for this date.</p></div>`;
+    return;
+  }
+  el.innerHTML = entries.map(e => logItemHTML(e)).join('');
+}
+
+function logItemHTML(e) {
+  const initials = e.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  const cls = e.type === 'in' ? 'checked-in' : 'checked-out';
+  const badge = e.type === 'in'
+    ? `<span class="log-badge badge-in">Check In</span>`
+    : `<span class="log-badge badge-out">Check Out</span>`;
+  return `<div class="log-item ${cls}"><div class="log-avatar">${initials}</div><div class="log-details"><div class="log-name">${e.name}</div><div class="log-time">${e.time}${e.date !== todayStr() ? ' · ' + e.date : ''}</div></div>${badge}</div>`;
+}
+
+// ─── PRESENT LIST ─────────────────────────────────────────────────────────────
+function renderPresentList() {
+  const present = Object.entries(attendance).filter(([, v]) => v.status === 'in');
+  const el = document.getElementById('presentList');
+  if (!present.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">💪</div><p>No members currently in gym.</p></div>`;
+    return;
+  }
+  el.innerHTML = present.map(([name, data]) => {
+    const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    const dur = getDuration(data.checkInTime);
+    return `<div class="present-item"><div class="present-avatar">${initials}</div><div class="present-info"><div class="present-name">${name}</div><div class="present-since">Since ${data.checkInTime}</div></div><div class="present-duration">${dur}</div></div>`;
+  }).join('');
+}
+
+function getDuration(checkInTime) {
+  try {
+    const [timePart, meridiem] = checkInTime.split(' ');
+    let [h, m] = timePart.split(':').map(Number);
+    if (meridiem === 'PM' && h !== 12) h += 12;
+    if (meridiem === 'AM' && h === 12) h = 0;
+    const now = new Date();
+    const inTime = new Date();
+    inTime.setHours(h, m, 0, 0);
+    const diff = Math.max(0, Math.floor((now - inTime) / 60000));
+    if (diff < 60) return `${diff}m`;
+    return `${Math.floor(diff / 60)}h ${diff % 60}m`;
+  } catch { return '—'; }
+}
+
+function updateDurations() {
+  if (document.getElementById('page-present').classList.contains('active')) renderPresentList();
+}
+
+// ─── TABS ─────────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  const tabs = document.querySelectorAll('.tab');
+  const map = { checkin: 0, present: 1, log: 2, settings: 3 };
+  tabs[map[tab]].classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+  if (tab === 'present') renderPresentList();
+  if (tab === 'log') renderFullLog();
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => { t.className = 'toast'; }, 2800);
+}
+
+// ─── REFRESH MEMBERS ─────────────────────────────────────────────────────────
+async function refreshMembers() {
+  showToast('🔄 Refreshing…', 'amber');
+  const ok = await fetchMembersFromSheet();
+  if (ok) showToast(`✅ ${members.length} members loaded`, 'green');
+  else showToast('⚠️ Could not refresh', '');
+}
+
+// ─── SAVE MEMBERS ─────────────────────────────────────────────────────────────
+async function saveManualMembers() {
+  const val = document.getElementById('manualMembers').value.trim();
+  if (!val) { showToast('⚠️ No names entered', ''); return; }
+  const newNames = val.split('\n').map(n => n.trim()).filter(Boolean);
+  if (!newNames.length) { showToast('⚠️ No valid names', ''); return; }
+
+  const btn = document.getElementById('saveMembersBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Saving…';
+
+  try {
+    await saveMembersToSheet(newNames);
+    document.getElementById('manualMembers').value = '';
+    await fetchMembersFromSheet();
+    showToast(`✅ ${newNames.length} member(s) saved to sheet`, 'green');
+  } catch (e) {
+    showToast('❌ Save failed – check URL in Settings', 'red');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Save Members to Sheet';
+  }
+}
+
+// ─── EXPORT CSV ───────────────────────────────────────────────────────────────
+function exportCSV() {
+  const filterDate = document.getElementById('logFilter').value;
+  const entries = filterDate ? log.filter(e => e.date === filterDate) : log;
+  if (!entries.length) { showToast('⚠️ No data to export', ''); return; }
+  const rows = [['Name', 'Action', 'Time', 'Date', 'Timestamp']];
+  entries.forEach(e => rows.push([e.name, e.type === 'in' ? 'Check In' : 'Check Out', e.time, e.date, e.ts]));
+  const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `weight-date-log-${filterDate || 'all'}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📥 CSV exported', 'green');
+}
+
+// ─── EXPORT PDF (pure client-side, no API needed) ─────────────────────────────
+function exportPDF() {
+  const filterDate = document.getElementById('logFilter').value;
+  const entries = filterDate ? log.filter(e => e.date === filterDate) : log;
+  if (!entries.length) { showToast('⚠️ No data to export', ''); return; }
+
+  const dateLabel = filterDate
+    ? new Date(filterDate + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+    : 'All Dates';
+
+  const sessions = buildSessions(entries);
+  const inCount = entries.filter(e => e.type === 'in').length;
+  const outCount = entries.filter(e => e.type === 'out').length;
+  const uniqueMembers = [...new Set(entries.map(e => e.name))].length;
+
+  document.getElementById('printSummary').innerHTML = `
+    <div class="print-stat"><div class="n">${uniqueMembers}</div><div class="l">Unique Members</div></div>
+    <div class="print-stat"><div class="n">${inCount}</div><div class="l">Check-Ins</div></div>
+    <div class="print-stat"><div class="n">${outCount}</div><div class="l">Check-Outs</div></div>
+  `;
+
+  document.getElementById('printMeta').innerHTML = `
+    <strong>${dateLabel}</strong><br>
+    Generated: ${new Date().toLocaleString('en-IN')}<br>
+    Total Events: ${entries.length}
+  `;
+
+  if (sessions.length) {
+    document.getElementById('printBody').innerHTML = sessions.map((s, i) => `
+      <tr>
+        <td style="color:#999; font-size:12px;">${i + 1}</td>
+        <td><strong>${s.name}</strong></td>
+        <td>
+          <span class="print-badge pb-in">In: ${s.checkIn || '—'}</span>
+          ${s.checkOut
+            ? `<span class="print-badge pb-out" style="margin-left:6px;">Out: ${s.checkOut}</span>`
+            : '<span style="color:#aaa; font-size:11px; margin-left:6px;">Still in gym</span>'}
+        </td>
+        <td style="color:#999;">${s.duration || '—'}</td>
+        <td style="color:#999;">${s.date}</td>
+      </tr>
+    `).join('');
+    document.querySelector('#printTable thead tr').innerHTML =
+      '<th>#</th><th>Member Name</th><th>Check In / Check Out</th><th>Duration</th><th>Date</th>';
+  } else {
+    document.getElementById('printBody').innerHTML = entries.map((e, i) => `
+      <tr>
+        <td style="color:#999; font-size:12px;">${i + 1}</td>
+        <td><strong>${e.name}</strong></td>
+        <td><span class="print-badge ${e.type === 'in' ? 'pb-in' : 'pb-out'}">${e.type === 'in' ? 'Check In' : 'Check Out'}</span></td>
+        <td>${e.time}</td>
+        <td style="color:#999;">${e.date}</td>
+      </tr>
+    `).join('');
+  }
+
+  document.getElementById('printFooter').textContent =
+    `The Weight Date · Gym Attendance Tracker · Printed on ${new Date().toLocaleDateString('en-IN')}`;
+
+  window.print();
+}
+
+function buildSessions(entries) {
+  const byName = {};
+  entries.forEach(e => {
+    if (!byName[e.name]) byName[e.name] = [];
+    byName[e.name].push(e);
+  });
+  const sessions = [];
+  Object.entries(byName).forEach(([name, evts]) => {
+    const ins = evts.filter(e => e.type === 'in').sort((a, b) => a.ts - b.ts);
+    const outs = evts.filter(e => e.type === 'out').sort((a, b) => a.ts - b.ts);
+    const used = new Set();
+    ins.forEach(inEvt => {
+      const matchOut = outs.find(o => o.ts > inEvt.ts && !used.has(o.ts));
+      let duration = '—', checkOut = null;
+      if (matchOut) {
+        used.add(matchOut.ts);
+        checkOut = matchOut.time;
+        const mins = Math.floor((matchOut.ts - inEvt.ts) / 60000);
+        duration = mins < 60 ? `${mins}m` : `${Math.floor(mins / 60)}h ${mins % 60}m`;
+      }
+      sessions.push({ name, checkIn: inEvt.time, checkOut, duration, date: inEvt.date });
+    });
+    outs.filter(o => !used.has(o.ts)).forEach(o => {
+      sessions.push({ name, checkIn: null, checkOut: o.time, duration: '—', date: o.date });
+    });
+  });
+  return sessions.sort((a, b) => (a.date + a.checkIn) < (b.date + b.checkIn) ? -1 : 1);
+}
+
+// ─── CLEAR DATA ───────────────────────────────────────────────────────────────
+function clearTodayLog() {
+  if (!confirm("Clear today's attendance state?")) return;
+  attendance = {};
+  saveToStorage();
+  renderStats(); renderRecentLog();
+  showToast('🗑️ Attendance state cleared');
+}
+
+// ─── BOOT ─────────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
